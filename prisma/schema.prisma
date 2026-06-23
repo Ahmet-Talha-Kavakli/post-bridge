@@ -1,0 +1,354 @@
+// Postly veritabanı şeması — SQLite (geliştirme), kolayca Postgres'e taşınabilir.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  avatarUrl    String?
+  timezone     String   @default("Europe/Istanbul")
+  onboarded    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  brands       Brand[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// Bir kullanıcının yönettiği marka/çalışma alanı (ajanslar için çoklu marka).
+model Brand {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  handle    String?
+  tagline   String?
+  colors    String   @default("[]") // JSON string[]
+  voice     String   @default("{}") // JSON: { traits, keywords, avoid }
+  logoUrl   String?  // data URL veya barındırılan logo
+  fonts     String   @default("{}") // JSON: { heading, body }
+  createdAt DateTime @default(now())
+
+  accounts     SocialAccount[]
+  posts        Post[]
+  media        Media[]
+  rules        Rule[]
+  campaigns    Campaign[]
+  inbox        InboxThread[]
+  goals        Goal[]
+  apiKeys      ApiKey[]
+  webhooks     Webhook[]
+  groups       AccountGroup[]
+  savedReplies SavedReply[]
+  hashtagGroups HashtagGroup[]
+  snippets     Snippet[]
+  members      Member[]
+  timeSlots    TimeSlot[]
+  categories   Category[]
+  feeds        RssFeed[]
+}
+
+// Yayın takvimi zaman slotu (kuyruk sistemi). Buffer-tarzı: hafta günü + saat.
+// Kuyruğa atılan gönderiler sıradaki boş slota düşer.
+model TimeSlot {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  weekday   Int      // 0=Pazar .. 6=Cumartesi
+  hour      Int      // 0-23
+  minute    Int      @default(0)
+  categoryId String?
+  category  Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+// İçerik kategorisi/kovası (SocialBee-tarzı). Kategori bazlı kuyruk + döngü.
+model Category {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  color     String   @default("#0071e3")
+  createdAt DateTime @default(now())
+
+  slots     TimeSlot[]
+}
+
+// RSS beslemesi (otomatik içerik içe aktarma).
+model RssFeed {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  url       String
+  name      String
+  mode      String   @default("draft") // draft | auto_schedule | off
+  lastFetch DateTime?
+  createdAt DateTime @default(now())
+}
+
+// Hesap kategorisi/grubu (ör. "Müşteri A", "Kişisel", "Markalar").
+model AccountGroup {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  color     String   @default("#0071e3")
+  createdAt DateTime @default(now())
+
+  accounts  SocialAccount[]
+}
+
+// Geliştirici API anahtarı. key = "pk_live_..." (gösterilir), hash saklanır.
+model ApiKey {
+  id         String   @id @default(cuid())
+  brandId    String
+  brand      Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String   // gösterim için ilk karakterler (pk_live_abc…)
+  hash       String   // anahtarın sha256'sı
+  scopes     String   @default("[]") // JSON string[]: read, write, publish
+  lastUsedAt DateTime?
+  revoked    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Webhook {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  url       String
+  events    String   @default("[]") // JSON string[]: post.published, post.failed, ...
+  secret    String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  deliveries WebhookDelivery[]
+}
+
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  webhookId  String
+  webhook    Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  event      String
+  status     Int      // HTTP durum (mock'ta 200)
+  createdAt  DateTime @default(now())
+}
+
+// Ekip üyesi (rol bazlı).
+model Member {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  role      String   @default("editor") // owner | admin | editor | viewer
+  status    String   @default("active") // active | invited
+  createdAt DateTime @default(now())
+}
+
+// Kayıtlı yanıt (inbox hızlı cevap).
+model SavedReply {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  title     String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+// Hashtag grubu (composer'da hızlı ekleme).
+model HashtagGroup {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  tags      String   @default("[]") // JSON string[]
+  createdAt DateTime @default(now())
+}
+
+// Metin parçası / şablon (composer snippet).
+model Snippet {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  title     String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+// Bağlı bir sosyal hesap. providerAccountId = sağlayıcıdaki (PostPeer vb.) hesap kimliği.
+model SocialAccount {
+  id                String   @id @default(cuid())
+  brandId           String
+  brand             Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  platform          String   // instagram | x | tiktok | youtube | linkedin | facebook | threads | pinterest | bluesky
+  handle            String
+  displayName       String?
+  avatarUrl         String?
+  followers         Int      @default(0)
+  status            String   @default("ok") // ok | warn | down
+  provider          String   @default("mock") // mock | postpeer | outstand | postbridge
+  providerAccountId String?
+  accessToken       String?
+  tokenExpiresAt    DateTime?
+  groupId           String?
+  group             AccountGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  settings          String   @default("{}") // JSON: per-account defaults (firstComment, board, etc.)
+  connectedAt       DateTime @default(now())
+
+  targets PostTarget[]
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  brandId       String
+  brand         Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  caption       String
+  mediaUrls     String   @default("[]") // JSON string[]
+  status        String   @default("draft") // draft | scheduled | needs_approval | published | failed
+  scheduledAt   DateTime?
+  publishedAt   DateTime?
+  failureReason String?
+  campaignId    String?
+  campaign      Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  evergreen     Boolean   @default(false)
+  // recycling süre dolumu: tarih VEYA N-paylaşım sonrası evergreen durur
+  expiresAt     DateTime?
+  maxShares     Int?
+  shareCount    Int       @default(0)
+  categoryId    String?   // içerik kategorisi (kova)
+  // platform bazlı caption override'ları + ayarlar (JSON)
+  overrides     String   @default("{}")
+  // analitik (yayınlandıktan sonra dolu)
+  likes         Int      @default(0)
+  comments      Int      @default(0)
+  shares        Int      @default(0)
+  reach         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  targets       PostTarget[]
+  approvals     Approval[]
+}
+
+// Bir gönderinin hangi sosyal hesaplara gideceği + o hesaptaki yayın durumu.
+model PostTarget {
+  id          String   @id @default(cuid())
+  postId      String
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     SocialAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  status      String   @default("pending") // pending | published | failed
+  remoteId    String?  // sağlayıcının döndürdüğü post kimliği
+  remoteUrl   String?
+  error       String?
+  publishedAt DateTime?
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  url       String
+  name      String
+  type      String   @default("image") // image | video
+  width     Int?
+  height    Int?
+  bytes     Int?
+  tags      String   @default("[]") // JSON string[]
+  folder    String?
+  usedCount Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Rule {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  trigger   String   // JSON: { type, params }
+  action    String   // JSON: { type, params }
+  enabled   Boolean  @default(true)
+  runs      Int      @default(0)
+  lastRunAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Campaign {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  goal      String?
+  startAt   DateTime
+  endAt     DateTime
+  color     String   @default("#0071e3")
+  createdAt DateTime @default(now())
+
+  posts     Post[]
+}
+
+model InboxThread {
+  id          String   @id @default(cuid())
+  brandId     String
+  brand       Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  platform    String
+  author      String
+  authorHandle String?
+  type        String   // comment | dm | mention
+  text        String
+  sentiment   String   @default("neutral") // positive | neutral | negative
+  unread      Boolean  @default(true)
+  status      String   @default("open") // open | done
+  receivedAt  DateTime @default(now())
+
+  messages    InboxMessage[]
+}
+
+model InboxMessage {
+  id        String   @id @default(cuid())
+  threadId  String
+  thread    InboxThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  fromMe    Boolean  @default(false)
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Approval {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  token     String   @unique // public onay linki için
+  reviewer  String?
+  decision  String   @default("pending") // pending | approved | changes
+  comment   String?
+  decidedAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Goal {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  metric    String   // followers | engagement | reach | posts
+  label     String
+  target    Int
+  current   Int      @default(0)
+  deadline  DateTime
+  createdAt DateTime @default(now())
+}

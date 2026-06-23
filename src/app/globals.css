@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+/* ============================================================
+   POSTLY — Apple-native design system
+   Light: dashboard (Vercel/Google clarity)
+   Dark cinematic: landing hero accents
+   ============================================================ */
+
+@theme {
+  /* ---- Typography: SF stack ---- */
+  --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --font-serif: "New York", "Times New Roman", Georgia, "Iowan Old Style", serif;
+
+  /* ---- Neutral scale (Apple gray) ---- */
+  --color-ink: #1d1d1f;        /* primary text */
+  --color-ink-2: #424245;      /* secondary text */
+  --color-ink-3: #6e6e73;      /* tertiary */
+  --color-ink-4: #86868b;      /* quaternary / captions */
+  --color-line: #d2d2d7;       /* hairline border */
+  --color-line-2: #e8e8ed;     /* subtle divider */
+  --color-fill: #f5f5f7;       /* apple background gray */
+  --color-fill-2: #fafafa;
+  --color-surface: #ffffff;
+
+  /* ---- Single neutral accent (per taste: no neon) ---- */
+  --color-accent: #0071e3;       /* Apple system blue */
+  --color-accent-press: #0077ed;
+  --color-accent-ink: #006edb;
+
+  /* ---- Semantic ---- */
+  --color-green: #34c759;
+  --color-red: #ff3b30;
+  --color-orange: #ff9500;
+  --color-yellow: #ffcc00;
+  --color-purple: #af52de;
+  --color-teal: #30b0c7;
+
+  /* ---- Radii (Apple continuous-ish) ---- */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+
+  /* ---- Easing ---- */
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-apple: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ---- Shadows (soft, layered) ---- */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04), 0 1px 1px rgba(0,0,0,0.03);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.07), 0 2px 6px rgba(0,0,0,0.05);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,0.10), 0 6px 14px rgba(0,0,0,0.06);
+  --shadow-xl: 0 40px 90px rgba(0,0,0,0.16), 0 12px 28px rgba(0,0,0,0.10);
+
+  --color-background: #ffffff;
+  --color-foreground: #1d1d1f;
+
+  /* ============================================================
+     DASHBOARD DESIGN SYSTEM — "Apple-precision"
+     Reusable across projects. Tighter, denser, Vercel-grade
+     discipline while staying light & Apple-clean.
+     ============================================================ */
+
+  /* ---- Surfaces (precise neutral ramp) ---- */
+  --ds-bg: #ffffff;            /* page canvas */
+  --ds-bg-subtle: #fbfbfc;     /* subtle panel bg */
+  --ds-panel: #ffffff;         /* card / panel */
+  --ds-panel-2: #f7f7f8;       /* nested fill */
+  --ds-rail: #fcfcfd;          /* sidebar rail */
+
+  /* ---- Hairlines (precision borders) ---- */
+  --ds-border: #ececef;        /* default hairline */
+  --ds-border-strong: #e0e0e4; /* emphasized */
+  --ds-border-faint: #f1f1f3;  /* faint divider */
+
+  /* ---- Text ramp ---- */
+  --ds-text: #1d1d1f;
+  --ds-text-2: #57575c;
+  --ds-text-3: #8a8a90;
+  --ds-text-4: #a8a8ae;
+
+  /* ---- Spacing scale (4px base — use everywhere) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* ---- Type scale (dashboard — tight, deliberate) ---- */
+  --ds-text-xs: 11.5px;
+  --ds-text-sm: 12.5px;
+  --ds-text-base: 13.5px;
+  --ds-text-md: 14px;
+  --ds-text-lg: 15px;
+  --ds-text-title: 16px;
+  --ds-text-h: 19px;
+  --ds-text-stat: 26px;
+
+  /* ---- Radii (dashboard uses tighter radii than marketing) ---- */
+  --ds-radius-sm: 7px;
+  --ds-radius: 10px;
+  --ds-radius-lg: 14px;
+
+  /* ---- Elevation (very subtle, Vercel-like) ---- */
+  --ds-shadow-card: 0 1px 2px rgba(0,0,0,0.03), 0 0 0 0.5px rgba(0,0,0,0.045);
+  --ds-shadow-pop: 0 4px 16px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.05);
+  --ds-shadow-raise: 0 1px 2px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(0,0,0,0.06);
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-feature-settings: "ss01", "cv01";
+  letter-spacing: -0.011em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* ---- Headlines tighten like Apple ---- */
+.h-display {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+.h-tight { letter-spacing: -0.022em; line-height: 1.08; }
+
+/* ---- Materials (frosted glass / vibrancy) ---- */
+.material-thin {
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.material-regular {
+  background: rgba(255,255,255,0.86);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+}
+.material-chrome {
+  background: rgba(250,250,252,0.80);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+}
+.material-dark {
+  background: rgba(28,28,30,0.62);
+  backdrop-filter: saturate(180%) blur(26px);
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+}
+
+/* ---- Hairline (sub-pixel) border ---- */
+.hairline { box-shadow: inset 0 0 0 0.5px var(--color-line); }
+.hairline-b { box-shadow: inset 0 -0.5px 0 0 var(--color-line); }
+
+/* ---- Scrollbar (subtle, Apple-like) ---- */
+.scroll-clean::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-clean::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.16); border-radius: 8px;
+  border: 2px solid transparent; background-clip: content-box;
+}
+.scroll-clean::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.28); background-clip: content-box; }
+.scroll-clean::-webkit-scrollbar-track { background: transparent; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ---- Animations ---- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.animate-fade-up { animation: fade-up 0.7s var(--ease-out-apple) both; }
+.animate-fade-in { animation: fade-in 0.8s var(--ease-apple) both; }
+.animate-float { animation: float-y 6s ease-in-out infinite; }
+.animate-marquee { animation: marquee 40s linear infinite; }
+
+/* stagger helpers */
+.d-1 { animation-delay: 0.06s; }
+.d-2 { animation-delay: 0.12s; }
+.d-3 { animation-delay: 0.18s; }
+.d-4 { animation-delay: 0.24s; }
+.d-5 { animation-delay: 0.30s; }
+.d-6 { animation-delay: 0.36s; }
+
+/* ---- Gradient text (single neutral accent, restrained) ---- */
+.text-grad {
+  background: linear-gradient(180deg, var(--color-ink) 0%, #515154 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---- Reveal on scroll (used by ScrollReveal) ----
+   Only hidden when JS is active (html.js); without JS everything is visible. */
+.reveal { transition: opacity .8s var(--ease-out-apple), transform .8s var(--ease-out-apple); }
+html.js .reveal { opacity: 0; transform: translateY(28px); }
+html.js .reveal.in { opacity: 1; transform: none; }
+
+/* ---- Grid background (subtle) ---- */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(0,0,0,0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,0,0,0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.bg-dot {
+  background-image: radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ---- Focus ring (Apple) ---- */
+.ring-apple:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+/* ============================================================
+   DASHBOARD DESIGN-SYSTEM UTILITIES (Apple-precision)
+   ============================================================ */
+
+/* Precision hairline border on all sides via inset shadow — crisper than 1px */
+.ds-hair { box-shadow: inset 0 0 0 0.5px var(--ds-border); }
+.ds-hair-strong { box-shadow: inset 0 0 0 0.5px var(--ds-border-strong); }
+
+/* Card surface */
+.ds-card {
+  background: var(--ds-panel);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-card);
+}
+
+/* Interactive row (table / list) — tight, aligned hover */
+.ds-row {
+  transition: background-color 0.12s ease;
+}
+.ds-row:hover { background: var(--ds-bg-subtle); }
+
+/* Focus ring used by inputs/buttons in the dashboard */
+.ds-focus:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* Tabular figures for numbers in tables/stats — keeps columns aligned */
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* Uppercase micro-label (section eyebrows, table headers) */
+.ds-eyebrow {
+  font-size: var(--ds-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ds-text-4);
+}
+
+/* ---------------- Yazdır / PDF (window.print) ----------------
+   Rapor için temiz, kağıda hazır bir düzen: navigasyon ve UI kromu gizlenir,
+   yalnızca .print-area içeriği yazdırılır. */
+@media print {
+  /* Yazdırmada gizlenecek her şey */
+  .no-print { display: none !important; }
+
+  /* Yalnızca yazdırmada görünür (örn. rapor başlık banner'ı) */
+  .print-only { display: block !important; }
+
+  /* Yazdırma alanını tam genişliğe aç, gölge/kenarlık sadeleştir */
+  .print-area {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .print-area .print-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #d9d9de !important;
+  }
+
+  /* Sayfa kenar boşlukları */
+  @page { margin: 16mm; }
+
+  html, body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+.print-only { display: none; }
